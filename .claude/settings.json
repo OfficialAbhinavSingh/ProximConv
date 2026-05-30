@@ -1,0 +1,129 @@
+{
+  "projectName": "Proxim + Adaption Adaptive Data Platform",
+  "description": "Multilingual pharma rep AI training platform with compliance monitoring and dataset pipeline",
+
+  "permissions": {
+    "allow": [
+      "Bash(python:*)",
+      "Bash(python3:*)",
+      "Bash(pip:*)",
+      "Bash(pip3:*)",
+      "Bash(uvicorn:*)",
+      "Bash(celery:*)",
+      "Bash(alembic:*)",
+      "Bash(pytest:*)",
+      "Bash(ruff:*)",
+      "Bash(mypy:*)",
+      "Bash(black:*)",
+      "Bash(isort:*)",
+      "Bash(git status)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git add*)",
+      "Bash(git commit*)",
+      "Bash(git push)",
+      "Bash(git pull)",
+      "Bash(git branch*)",
+      "Bash(git checkout*)",
+      "Bash(ls:*)",
+      "Bash(find:*)",
+      "Bash(grep:*)",
+      "Bash(cat:*)",
+      "Bash(curl:*)",
+      "Bash(jq:*)",
+      "Bash(docker:*)",
+      "Bash(docker-compose:*)",
+      "Bash(npm:*)",
+      "Bash(npx:*)",
+      "Bash(node:*)",
+      "Bash(kaggle:*)",
+      "Bash(huggingface-cli:*)",
+      "Bash(dvc:*)",
+      "Bash(airflow:*)",
+      "Bash(redis-cli:*)",
+      "Bash(psql:*)"
+    ],
+    "deny": [
+      "Bash(rm -rf /)",
+      "Bash(chmod 777:*)",
+      "Bash(sudo rm:*)"
+    ]
+  },
+
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 /mnt/c/Users/ishua/OneDrive/Desktop/Proxim-Agents/.claude/hooks/validate_no_secrets.py",
+            "description": "Block accidental secret exposure in bash commands"
+          }
+        ]
+      }
+    ],
+
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 /mnt/c/Users/ishua/OneDrive/Desktop/Proxim-Agents/.claude/hooks/lint_on_save.py",
+            "description": "Run ruff linter on Python files after write or edit"
+          },
+          {
+            "type": "command",
+            "command": "python3 /mnt/c/Users/ishua/OneDrive/Desktop/Proxim-Agents/.claude/hooks/validate_dataset_schema.py",
+            "description": "Validate Adaption schema compliance on data files after write"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash(pytest*)",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 /mnt/c/Users/ishua/OneDrive/Desktop/Proxim-Agents/.claude/hooks/report_test_coverage.py",
+            "description": "Summarise test coverage after pytest runs"
+          }
+        ]
+      }
+    ],
+
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 /mnt/c/Users/ishua/OneDrive/Desktop/Proxim-Agents/.claude/hooks/compliance_check_diff.py",
+            "description": "Scan staged diff for hardcoded API keys, PII patterns, and off-label claim phrases before session ends"
+          },
+          {
+            "type": "command",
+            "command": "python3 /mnt/c/Users/ishua/OneDrive/Desktop/Proxim-Agents/.claude/hooks/dataset_validation_report.py",
+            "description": "Run Great Expectations dataset validation suite and print quality report"
+          }
+        ]
+      }
+    ]
+  },
+
+  "env": {
+    "PROXIM_ENV": "development",
+    "ADAPTION_BASE_URL": "https://api.adaption.ai/v1",
+    "ADAPTION_WORKSPACE_ID": "ws_proxim_ai",
+    "HF_REPO_ID": "proxim-ai/pharma-roleplay-multilingual",
+    "PINECONE_ENVIRONMENT": "us-east-1-aws",
+    "DATASET_SCHEMA_VERSION": "pharma_roleplay_v2",
+    "COMPLIANCE_RULES_VERSION": "v3.1.0",
+    "TIER1_LANGUAGES": "en-US,en-GB,de-DE,fr-FR,es-ES,es-MX,it-IT,pt-BR,ja-JP,ko-KR,zh-CN,zh-TW",
+    "TIER2_INDIAN_LANGUAGES": "hi-IN,hi-en,ta-IN,te-IN,bn-IN,mr-IN,kn-IN,gu-IN,ml-IN,pa-IN",
+    "EVAL_PUBLISH_THRESHOLD": "4.0",
+    "EVAL_REQUEUE_THRESHOLD": "3.0",
+    "ADAPTION_CREDIT_ALERT_BELOW": "50",
+    "PIPELINE_BATCH_SIZE": "100",
+    "LOG_LEVEL": "INFO"
+  }
+}
