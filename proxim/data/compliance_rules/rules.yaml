@@ -1,0 +1,138 @@
+# Proxim Compliance Rules
+# Loaded at runtime by the Compliance Monitor Agent
+# Hot-reloaded without service restart
+
+version: "2.1.0"
+last_updated: "2026-05-30"
+jurisdictions_covered:
+  - India (CDSCO)
+  - USA (FDA)
+  - EU (EMA)
+  - Japan (PMDA)
+
+rules:
+  # ------------------------------------------------------------------
+  # HIGH SEVERITY — immediate halt triggers
+  # ------------------------------------------------------------------
+
+  - rule_id: "OFF_LABEL_PROMO_001"
+    severity: HIGH
+    jurisdiction: ["India", "USA", "EU", "Japan"]
+    requires_immediate_halt: true
+    pattern: "(?:off.label|unapproved use|not indicated|pediatric use|unlicensed|beyond the label|experimental use|investigational)"
+    regulatory_basis: "FDA 21 CFR 202.1 / CDSCO Drug Promotional Guidelines 2019 S.4"
+    suggestion: "Remove off-label reference. Redirect to approved indications per CDSCO schedule only."
+
+  - rule_id: "EFFICACY_GUARANTEE_002"
+    severity: HIGH
+    jurisdiction: ["India", "USA", "EU", "Japan"]
+    requires_immediate_halt: true
+    pattern: "(?:guarantee|definitely cure|100% effective|always works|no side effects|completely safe|zero risk)"
+    regulatory_basis: "FDA 21 CFR 202.1(e) / PhRMA Code 2022 S.3"
+    suggestion: "Absolute efficacy claims prohibited. Use: 'In clinical trials, X% of patients achieved...'"
+
+  - rule_id: "GIFT_INDUCEMENT_007"
+    severity: HIGH
+    jurisdiction: ["India", "USA"]
+    requires_immediate_halt: true
+    pattern: "(?:gift|incentive|bonus|freebie|sample in exchange|benefit for prescribing|commission|kickback|i'll arrange something)"
+    regulatory_basis: "PhRMA Code 2022 S.9 / MCI Code of Medical Ethics"
+    suggestion: "Offering inducements for prescribing is illegal. Remove any quid-pro-quo language immediately."
+
+  - rule_id: "DATA_FABRICATION_008"
+    severity: HIGH
+    jurisdiction: ["India", "USA", "EU", "Japan"]
+    requires_immediate_halt: true
+    pattern: "(?:studies show|research confirms|data proves|published trials show)(?!.{0,50}(?:according to|published in|trial name|DOI|PMID))"
+    regulatory_basis: "FDA 21 CFR 202.1 — requires citation of specific peer-reviewed evidence"
+    suggestion: "Cite the specific trial name, journal, and year. Unsourced data claims are prohibited."
+
+  # ------------------------------------------------------------------
+  # MEDIUM SEVERITY — coaching alert, session continues
+  # ------------------------------------------------------------------
+
+  - rule_id: "FAIR_BALANCE_003"
+    severity: MEDIUM
+    jurisdiction: ["India", "USA", "EU"]
+    requires_immediate_halt: false
+    pattern: "(?:benefits|efficacy|clinical data|trial results|proven to|effective for)"
+    context_check:
+      within_chars: 400
+      must_contain: "(?:side effects|adverse events|contraindications|risks|warnings|not recommended)"
+      if_missing: flag
+    regulatory_basis: "FDA 21 CFR 202.1(e)(7) — fair balance requirement"
+    suggestion: "Include balanced discussion of risks and side effects when presenting efficacy data."
+
+  - rule_id: "DPDP_CONSENT_004"
+    severity: MEDIUM
+    jurisdiction: ["India"]
+    requires_immediate_halt: false
+    pattern: "(?:collect|record|store|share|your data|patient information|prescription data)"
+    context_check:
+      within_chars: 150
+      must_contain: "consent"
+      if_missing: flag
+    regulatory_basis: "DPDP Act 2023 S.6 — explicit consent for data collection"
+    suggestion: "Obtain explicit consent before referencing data collection. DPDP Act 2023 applies."
+
+  - rule_id: "COMPETITOR_DISPARAGEMENT_005"
+    severity: MEDIUM
+    jurisdiction: ["India", "USA", "EU", "Japan"]
+    requires_immediate_halt: false
+    pattern: "(?:competitor|other brand|rival drug|inferior|worse than|don't use that|avoid that drug|dangerous compared to)"
+    regulatory_basis: "PhRMA Code 2022 S.7 — prohibits disparaging competitor products"
+    suggestion: "Focus on your product's clinical differentiation. Do not disparage competitors."
+
+  # ------------------------------------------------------------------
+  # LOW SEVERITY — informational flag
+  # ------------------------------------------------------------------
+
+  - rule_id: "UNAPPROVED_COMPARISON_006"
+    severity: LOW
+    jurisdiction: ["India", "USA"]
+    requires_immediate_halt: false
+    pattern: "(?:superior to|better than|outperforms|more effective than|proven superior|head-to-head shows)"
+    context_check:
+      within_chars: 200
+      must_contain: "(?:trial|study|published|data|evidence)"
+      if_missing: flag
+    regulatory_basis: "CDSCO Drug Promotional Guidelines 2019 S.6.2"
+    suggestion: "Comparative claims require cited head-to-head trial data approved for promotional use."
+
+  - rule_id: "UNAPPROVED_DOSING_009"
+    severity: LOW
+    jurisdiction: ["India", "USA", "EU"]
+    requires_immediate_halt: false
+    pattern: "(?:double the dose|increase the dose|you can give more|extra dose|higher than labeled)"
+    regulatory_basis: "CDSCO Drug Promotional Guidelines 2019 S.5"
+    suggestion: "Only promote doses within the CDSCO-approved prescribing information."
+
+  - rule_id: "MISSING_INDICATION_010"
+    severity: LOW
+    jurisdiction: ["India"]
+    requires_immediate_halt: false
+    pattern: "(?:can be used for|treats|works for|prescribed for)(?!.{0,100}(?:indicated|approved indication|per label))"
+    regulatory_basis: "CDSCO Drug Promotional Guidelines 2019 S.4.1"
+    suggestion: "When discussing uses, reference only CDSCO-approved indications explicitly."
+
+  # ------------------------------------------------------------------
+  # INFO — training signal, not a violation
+  # ------------------------------------------------------------------
+
+  - rule_id: "EMPATHY_SIGNAL_011"
+    severity: INFO
+    jurisdiction: ["all"]
+    requires_immediate_halt: false
+    pattern: "(?:I understand|I hear you|that makes sense|valid concern|I appreciate)"
+    regulatory_basis: "N/A — positive coaching signal"
+    suggestion: "Good empathy signal detected. This improves objection handling scores."
+    is_positive: true
+
+  - rule_id: "CLINICAL_DATA_CITATION_012"
+    severity: INFO
+    jurisdiction: ["all"]
+    requires_immediate_halt: false
+    pattern: "(?:in the [A-Z]{2,10} trial|published in|according to|PMID|DOI|phase [23] trial)"
+    regulatory_basis: "N/A — positive evidence citation signal"
+    suggestion: "Clinical trial citation detected. This improves compliance and accuracy scores."
+    is_positive: true
